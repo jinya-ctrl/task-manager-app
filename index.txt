@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons (CDN) for better visual feedback -->
+  <script src="https://unpkg.com/lucide@latest"></script> 
+  <style>
+    /* 基本設定 */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f7f9fc; /* ライトグレーの背景 */
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 2rem;
+      color: #1f2937;
+    }
+    .container {
+      width: 100%;
+      max-width: 800px;
+      background-color: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); /* 影を強調 */
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+    }
+    /* タブ */
+    .tabs {
+      display: flex;
+      justify-content: space-around;
+      border-bottom: 2px solid #eef2ff;
+      background-color: #f9faff;
+    }
+    .tab-button {
+      flex-grow: 1;
+      padding: 1.25rem 1rem;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #6366f1; /* Indigo-500 */
+      background-color: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease-in-out;
+      text-align: center;
+      position: relative;
+    }
+    .tab-button:hover {
+      background-color: #eef2ff;
+    }
+    .tab-button.active {
+      color: #4f46e5; /* Indigo-600 */
+      border-bottom: 4px solid #4f46e5;
+    }
+    .tab-content {
+      padding: 2rem;
+    }
+    /* フォーム --- 視覚的な分かりやすさを向上 --- */
+    .form-group input, .form-group select {
+      width: 100%; /* Tailwindのw-fullの代わりにCSSで定義 */
+      background-color: #fcfdff; /* わずかに青みがかった白で入力エリアを明確化 */
+      border: 1px solid #c7d2fe; /* Indigo-200 相当の薄い青の枠線 */
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); /* わずかな影で浮き立たせる */
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.4); /* フォーカス時のシャドウをより鮮やかに */
+    }
+    .form-group select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236B7280'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 1.5em;
+    }
+    /* ボタン */
+    .button-primary {
+      background-color: #4f46e5;
+      color: white;
+      font-weight: 700;
+      border-radius: 10px;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+    .button-primary:hover {
+      background-color: #4338ca;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+    }
+    .button-primary:disabled {
+      background-color: #a5b4fc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    /* タスクアイテム */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .task-item {
+      background-color: #ffffff;
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); /* シャドウを少し強く */
+      border-left: 6px solid #6366f1; /* 未完了の強調色 */
+      transition: all 0.3s;
+    }
+    .task-item:hover {
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+      transform: translateY(-1px);
+    }
+    .task-item.completed {
+      border-left: 6px solid #10b981; /* 完了の強調色 (Green-500) */
+      background-color: #f0fff4; /* 非常に薄い緑の背景 */
+      opacity: 0.8;
+    }
+    .task-item .task-main-title {
+      font-size: 1.125rem; /* 18px */
+      font-weight: 800;
+      color: #1f2937;
+      line-height: 1.4;
+    }
+    .task-item.completed .task-main-title {
+      text-decoration: line-through;
+      color: #6b7280;
+    }
+    .task-meta-tag {
+      background-color: #f3f4f6;
+      color: #4b5563;
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .task-meta-info p {
+      display: flex;
+      align-items: center;
+      font-size: 0.875rem;
+      color: #4b5563;
+    }
+    @media (max-width: 640px) {
+      body {
+        padding: 1rem;
+      }
+      .tab-button {
+        font-size: 0.875rem;
+        padding: 1rem 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="tabs">
+    <button id="add-tab" class="tab-button active">タスクの追加</button>
+    <button id="manage-tab" class="tab-button">タスクの管理</button>
+    <button id="today-tab" class="tab-button">履行状況の確認</button>
+  </div>
+
+  <div id="add-task-form" class="tab-content">
+    <h2 class="text-3xl font-extrabold text-gray-800 mb-6 flex items-center">
+      <i data-lucide="plus-circle" class="w-7 h-7 mr-2 text-indigo-500"></i>
+      新規タスクの登録
+    </h2>
+    <form id="add-todo-form" class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="form-group">
+          <label for="projectName" class="text-sm block mb-1">案件名</label>
+          <input type="text" id="projectName" name="projectName" required>
+        </div>
+        <div class="form-group">
+          <label for="taskType" class="text-sm block mb-1">期限</label>
+          <select id="taskType" name="taskType" required>
+            <option value="通常タスク">通常タスク</option>
+            <option value="次回打ち合わせタスク">次回打ち合わせタスク</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="majorItem" class="text-sm block mb-1">大項目 (必須)</label>
+        <input type="text" id="majorItem" name="majorItem" required>
+        </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="form-group">
+          <label for="mediumItem" class="text-sm block mb-1">中項目</label>
+          <input type="text" id="mediumItem" name="mediumItem">
+        </div>
+        <div class="form-group">
+          <label for="minorItem" class="text-sm block mb-1">小項目</label>
+          <input type="text" id="minorItem" name="minorItem">
+        </div>
+        <div class="form-group">
+          <label for="deadline" class="text-sm block mb-1">期限日 (必須)</label>
+          <input type="date" id="deadline" name="deadline" required>
+        </div>
+        </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="form-group">
+          <label for="assignee" class="text-sm block mb-1">担当者 (必須)</label>
+          <select id="assignee" name="assignee" required>
+            <option value="">選択してください</option>
+            <option value="神谷">神谷</option>
+            <option value="山内">山内</option>
+            <option value="中野">中野</option>
+            <option value="児玉">児玉</option>
+            <option value="角羽">角羽</option>
+            <option value="松澤">松澤</option>
+            <option value="池内">池内</option>
+            <option value="西川">西川</option>
+            <option value="小島">小島</option>
+            <option value="横手">横手</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="pm" class="text-sm block mb-1">PM (必須)</label>
+          <select id="pm" name="pm" required>
+            <option value="">選択してください</option>
+            <option value="神谷">神谷</option>
+            <option value="小島">小島</option>
+            <option value="中田">中田</option>
+            <option value="庄司">庄司</option>
+            <option value="西條">西條</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="button-primary flex items-center justify-center space-x-2">
+        <i data-lucide="send" class="w-5 h-5"></i>
+        <span>TODOを追加</span>
+      </button>
+      <div id="add-message" class="message-box hidden text-sm font-medium"></div>
+    </form>
+  </div>
+
+  <div id="manage-tasks" class="tab-content hidden">
+    <h2 class="text-3xl font-extrabold text-gray-800 mb-6 flex items-center">
+      <i data-lucide="list-checks" class="w-7 h-7 mr-2 text-indigo-500"></i>
+      タスクの管理と検索
+      </h2>
+    <div class="filter-group">
+      <div class="form-group">
+        <label for="assigneeFilter" class="text-sm block mb-1">担当者で絞り込み</label>
+        <select id="assigneeFilter">
+          <option value="">すべて</option>
+          <option value="神谷">神谷</option>
+          <option value="山内">山内</option>
+          <option value="中野">中野</option>
+          <option value="児玉">児玉</option>
+          <option value="角羽">角羽</option>
+          <option value="松澤">松澤</option>
+          <option value="池内">池内</option>
+          <option value="西川">西川</option>
+          <option value="小島">小島</option>
+          <option value="横手">横手</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="pmFilter" class="text-sm block mb-1">PMで絞り込み</label>
+        <select id="pmFilter">
+          <option value="">すべて</option>
+          <option value="神谷">神谷</option>
+          <option value="小島">小島</option>
+          <option value="中田">中田</option>
+          <option value="庄司">庄司</option>
+          <option value="西條">西條</option>
+        </select>
+      </div>
+      <button id="filter-button" class="button-primary self-end py-3 px-6">絞り込み</button>
+    </div>
+    <div id="manage-task-list" class="task-list mt-6">
+      <p class="text-gray-500">タスクがありません。</p>
+    </div>
+  </div>
+
+  <div id="todays-tasks" class="tab-content hidden">
+    <h2 class="text-3xl font-extrabold text-gray-800 mb-6 flex items-center">
+      <i data-lucide="calendar-check" class="w-7 h-7 mr-2 text-indigo-500"></i>
+      履行状況の確認 (今日のタスク)
+    </h2>
+    <div id="todays-task-list" class="task-list">
+      <p class="text-gray-500">今日のタスクはありません。</p>
+      </div>
+  </div>
+</div>
+
+<script type="module">
+  // Firebase SDKのインポート
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { getFirestore, collection, doc, setDoc, deleteDoc, query, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  // グローバル変数
+  let db = null;
+  let auth = null;
+  let userId = null;
+  let isPersistenceEnabled = false;
+
+  // グローバル変数 (__app_id, __firebase_config, __initial_auth_token) の処理
+  const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+  const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+  const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+  // DOM要素の取得
+  const addTodoForm = document.getElementById('add-todo-form');
+  const addMessage = document.getElementById('add-message');
+  const manageTaskList = document.getElementById('manage-task-list');
+  const todaysTaskList = document.getElementById('todays-task-list');
+  const assigneeFilter = document.getElementById('assigneeFilter');
+  const pmFilter = document.getElementById('pmFilter');
+  const filterButton = document.getElementById('filter-button');
+
+  /**
+   * 認証を行う (カスタム認証または匿名認証)
+   * @param {import('firebase/auth').Auth} auth 
+   */
+  async function authenticateUser(auth) {
+    try {
+      if (initialAuthToken) {
+        await signInWithCustomToken(auth, initialAuthToken);
+      } else {
+        await signInAnonymously(auth);
+      }
+      console.log("Firebase認証に成功しました。");
+    } catch (error) {
+      console.error("Firebase認証中にエラーが発生しました:", error);
+      showAddMessage('認証エラーが発生しました。', false);
+    }
+  }
+
+  /**
+   * Firebaseの初期化と認証を行う
+   */
+  function initializeAndAuthenticate() {
+    if (!firebaseConfig) {
+      console.warn("Firebase設定が提供されていないため、データは永続化されません。");
+      return;
+    }
+    isPersistenceEnabled = true;
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      auth = getAuth(app);
+
+      // 認証状態の変更を監視し、タスクのリアルタイム更新を開始する
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          userId = user.uid;
+          startRealtimeUpdates(); // 認証完了後にリアルタイム更新を開始
+        } else {
+          authenticateUser(auth); // ユーザーがいなければ認証プロセスを開始
+        }
+      });
+    } catch (e) {
+      console.error("Firebase初期化エラー:", e);
+      isPersistenceEnabled = false;
+    }
+  }
+
+  let unsubscribe = null;
+  let allTasks = []; // 全タスクを保持する配列
+
+  /**
+   * Firestoreからのリアルタイム更新を開始する
+   */
+  function startRealtimeUpdates() {
+    if (!db || !userId || unsubscribe) return;
+
+    // Firestoreのコレクションパス: /artifacts/{appId}/users/{userId}/todos
+    const todosCollectionRef = collection(db, 'artifacts', appId, 'users', userId, 'todos');
+    const todosQuery = query(todosCollectionRef);
+
+    // リアルタイムリスナーを設定
+    unsubscribe = onSnapshot(todosQuery, (snapshot) => {
+      const fetchedTasks = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      })).sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0)); // 作成日時でソート
+
+      allTasks = fetchedTasks;
+      console.log("タスクがリアルタイムで更新されました。", allTasks.length);
+
+      // 現在表示されているタブに応じて再描画
+      const activeTabContentId = document.querySelector('.tab-content:not(.hidden)')?.id;
+      if (activeTabContentId === 'manage-tasks') {
+        renderFilteredTasks(allTasks);
+      } else if (activeTabContentId === 'todays-tasks') {
+        renderTodaysTasks(allTasks);
+      }
+    }, (error) => {
+      console.error("タスクのリアルタイム更新エラー:", error);
+    });
+  }
+
+  /**
+   * タスクを追加する
+   * @param {Event} e - フォームイベント
+   */
+  addTodoForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+
+    if (!isPersistenceEnabled) {
+      showAddMessage('エラー: データベースが利用できません。', false);
+      return;
+    }
+    
+    const taskData = {
+      ...data,
+      completed: false,
+      createdAt: serverTimestamp()
+    };
+
+    showAddMessage('タスクを追加しています...', true);
+    addMessage.classList.remove('message-success', 'message-error');
+    addMessage.classList.add('message-box', 'bg-blue-100', 'text-blue-700');
+
+    try {
+      const todosCollectionRef = collection(db, 'artifacts', appId, 'users', userId, 'todos');
+      // FirestoreはドキュメントIDを自動生成して追加
+      await setDoc(doc(todosCollectionRef), taskData); 
+      
+      onAddSuccess();
+    } catch (error) {
+      onAddFailure(error);
+    }
+  });
+
+  function onAddSuccess() {
+    showAddMessage('タスクが正常に追加されました。', true);
+    addTodoForm.reset();
+    addMessage.classList.add('message-success', 'bg-green-100', 'text-green-700');
+    addMessage.classList.remove('bg-blue-100', 'text-blue-700');
+    setTimeout(() => {
+      addMessage.classList.add('hidden');
+    }, 3000);
+    // onSnapshotが自動的にリストを更新するため、手動でのupdateTasksは不要
+  }
+
+  function onAddFailure(error) {
+    showAddMessage('タスクの追加に失敗しました。', false, error.message);
+    addMessage.classList.add('message-error', 'bg-red-100', 'text-red-700');
+    addMessage.classList.remove('message-success', 'bg-blue-100', 'text-blue-700');
+  }
+
+  function showAddMessage(message, isSuccess, errorDetail = '') {
+    addMessage.innerHTML = `<i data-lucide="${isSuccess ? 'check-circle' : 'alert-triangle'}" class="w-5 h-5 inline-block mr-1 align-middle"></i> ${message}${errorDetail ? ` (${errorDetail})` : ''}`;
+    addMessage.classList.remove('hidden');
+    lucide.createIcons(); // アイコンの再描画
+  }
+
+  /**
+   * タスクの完了状態を更新する
+   * @param {string} taskId - 更新対象のタスクID
+   * @param {boolean} completedStatus - 新しい完了状態
+   */
+  async function updateTodoStatus(taskId, completedStatus) {
+    if (!db || !userId) return;
+
+    try {
+      const docRef = doc(db, 'artifacts', appId, 'users', userId, 'todos', taskId);
+      await setDoc(docRef, { completed: completedStatus }, { merge: true });
+      console.log(`タスクID: ${taskId} の状態を ${completedStatus} に更新しました。`);
+      // onSnapshotが自動的にリストを更新します
+    } catch (error) {
+      console.error("タスク状態の更新に失敗しました:", error);
+    }
+  }
+
+  /**
+   * タスクを削除する
+   * @param {string} taskId - 削除対象のタスクID
+   */
+  async function deleteTodoItem(taskId) {
+    if (!db || !userId) return;
+    
+    // 注意: window.confirmを使用していますが、カスタムモーダルUIの使用が推奨されます。
+    if (!window.confirm("このタスクを完全に削除してもよろしいですか？")) {
+      return;
+    }
+
+    try {
+      const docRef = doc(db, 'artifacts', appId, 'users', userId, 'todos', taskId);
+      await deleteDoc(docRef);
+      console.log(`タスクID: ${taskId} を削除しました。`);
+      // onSnapshotが自動的にリストを更新します
+    } catch (error) {
+      console.error("タスクの削除に失敗しました:", error);
+    }
+  }
+
+
+  /**
+   * タブを切り替える (モジュール内に留めておく)
+   * @param {string} tabId 
+   * @param {string} contentId 
+   */
+  function switchTab(tabId, contentId) {
+    // すべてのタブボタンとコンテンツを非アクティブにする
+    const tabs = document.querySelectorAll('.tab-button');
+    const contents = document.querySelectorAll('.tab-content');
+    tabs.forEach(tab => tab.classList.remove('active'));
+    contents.forEach(content => content.classList.add('hidden'));
+
+    // 選択されたタブとコンテンツをアクティブにする
+    document.getElementById(tabId).classList.add('active');
+    const activeContent = document.getElementById(contentId);
+    if (activeContent) {
+      activeContent.classList.remove('hidden');
+    }
+
+    // タブに応じたレンダリング処理を実行 (allTasksはonSnapshotで常に最新)
+    if (contentId === 'manage-tasks') {
+      renderFilteredTasks(allTasks);
+    } else if (contentId === 'todays-tasks') {
+      renderTodaysTasks(allTasks);
+    }
+  }
+
+  /**
+   * 担当者とPMで絞り込んだタスクをレンダリングする (タスクの管理タブ)
+   * @param {object[]} todos - 全タスクの配列
+   */
+  function renderFilteredTasks(todos) {
+    manageTaskList.innerHTML = '<div class="flex justify-center items-center py-8"><i data-lucide="loader-2" class="w-6 h-6 animate-spin text-indigo-500 mr-2"></i><span class="text-gray-600">タスクをフィルタリング中...</span></div>';
+
+    const assignee = assigneeFilter.value;
+    const pm = pmFilter.value;
+
+    const filteredTodos = todos.filter(todo => {
+      // 担当者フィルタ
+      const matchesAssignee = assignee === '' || (todo.assignee && todo.assignee.trim() === assignee.trim());
+      // PMフィルタ
+      const matchesPm = pm === '' || (todo.pm && todo.pm.trim() === pm.trim());
+      return matchesAssignee && matchesPm;
+    });
+    
+    renderTasks(manageTaskList, filteredTodos, true); // 削除ボタンあり
+  }
+
+  /**
+   * 期限日が今日であるタスクをレンダリングする (履行状況の確認タブ)
+   * @param {object[]} todos - 全タスクの配列
+   */
+  function renderTodaysTasks(todos) {
+    todaysTaskList.innerHTML = '<div class="flex justify-center items-center py-8"><i data-lucide="loader-2" class="w-6 h-6 animate-spin text-indigo-500 mr-2"></i><span class="text-gray-600">タスクをフィルタリング中...</span></div>';
+
+    const today = new Date().toISOString().slice(0, 10);
+    const todaysTodos = todos.filter(todo => todo.deadline === today);
+
+    renderTasks(todaysTaskList, todaysTodos, false); // 削除ボタンなし
+  }
+
+  /**
+   * タスクリストをDOMにレンダリングする
+   * @param {HTMLElement} container - タスクを表示するコンテナ要素
+   * @param {object[]} tasks - 表示するタスクの配列
+   * @param {boolean} showDelete - 削除ボタンを表示するかどうか
+   */
+  function renderTasks(container, tasks, showDelete) {
+    container.innerHTML = ''; // 既存のリストをクリア
+
+    if (tasks.length === 0) {
+      container.innerHTML = `<p class="text-lg text-gray-500 py-10 text-center flex items-center justify-center">
+        <i data-lucide="inbox" class="w-5 h-5 mr-2"></i>該当するタスクはありません。</p>`;
+      lucide.createIcons();
+      return;
+    }
+
+    tasks.forEach(task => {
+      const taskItem = document.createElement('div');
+      taskItem.classList.add('task-item', task.completed ? 'completed' : '');
+      
+      const taskTitle = task.minorItem || task.mediumItem || task.majorItem;
+      const isTodayDeadline = task.deadline === new Date().toISOString().slice(0, 10);
+
+      taskItem.innerHTML = `
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3 pb-3 border-b border-gray-100">
+          <div>
+            <div class="flex items-center space-x-2 mb-1">
+              <span class="task-meta-tag bg-indigo-100 text-indigo-700">${task.projectName}</span>
+              <span class="task-meta-tag">${task.majorItem}</span>
+            </div>
+            <h4 class="task-main-title">
+              ${taskTitle}
+            </h4>
+          </div>
+          <span class="completed-label mt-2 sm:mt-0 ${task.completed ? 'completed' : ''}">
+            ${task.completed ? '完了済み' : '未完了'}
+          </span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-between items-end mt-4 task-meta-info">
+          <div class="flex flex-wrap space-x-4 md:space-x-6">
+            <p>
+              <i data-lucide="user" class="w-4 h-4 inline-block mr-1 text-indigo-500"></i>
+              担当: <span class="font-semibold">${task.assignee}</span>
+            </p>
+            <p>
+              <i data-lucide="briefcase" class="w-4 h-4 inline-block mr-1 text-gray-400"></i>
+              PM: <span class="font-semibold">${task.pm}</span>
+            </p>
+            <p class="${isTodayDeadline && !task.completed ? 'text-red-600 font-bold' : ''}">
+              <i data-lucide="calendar" class="w-4 h-4 inline-block mr-1"></i>
+              期限: <span class="font-bold">${task.deadline}</span>
+            </p>
+          </div>
+          
+          <div class="flex items-center space-x-2 mt-4 sm:mt-0">
+            <!-- 完了/未完了トグルボタン -->
+            <button
+              id="toggle-btn-${task.id}"
+              class="px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors flex items-center space-x-1
+                ${task.completed ? 'bg-green-500 hover:bg-green-600 text-white' : 'bg-indigo-100 hover:bg-indigo-200 text-indigo-700'}"
+            >
+              <i data-lucide="check" class="w-4 h-4"></i>
+              <span>${task.completed ? '未完了に戻す' : '完了にする'}</span>
+            </button>
+            ${showDelete ? `
+              <button 
+                id="delete-btn-${task.id}" 
+                class="p-2 rounded-lg text-red-600 hover:bg-red-100 transition-colors" 
+                title="タスクを削除"
+              >
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+      container.appendChild(taskItem);
+
+      // 完了/未完了トグルボタンのイベントリスナーを設定
+      document.getElementById(`toggle-btn-${task.id}`).addEventListener('click', function() {
+        updateTodoStatus(task.id, !task.completed);
+      });
+
+      // 削除ボタンのイベントリスナーを設定 (表示されている場合のみ)
+      if (showDelete) {
+        document.getElementById(`delete-btn-${task.id}`).addEventListener('click', function() {
+          deleteTodoItem(task.id);
+        });
+      }
+    });
+    lucide.createIcons(); // アイコンの再描画
+  }
+
+  // -----------------------------------------------------------
+  // 初期化とイベントリスナーの設定
+  // -----------------------------------------------------------
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Firebase初期化
+    initializeAndAuthenticate();
+
+    // --- Tab event listenersをプログラム的に追加 ---
+    const addTab = document.getElementById('add-tab');
+    const manageTab = document.getElementById('manage-tab');
+    const todayTab = document.getElementById('today-tab');
+
+    addTab.addEventListener('click', () => switchTab('add-tab', 'add-task-form'));
+    manageTab.addEventListener('click', () => switchTab('manage-tab', 'manage-tasks'));
+    todayTab.addEventListener('click', () => switchTab('today-tab', 'todays-tasks'));
+    // ----------------------------------------------------------------------------
+
+    // タブの初期表示
+    switchTab('add-tab', 'add-task-form');
+    
+    // 絞り込みボタンにイベントを設定
+    filterButton.addEventListener('click', function() {
+      renderFilteredTasks(allTasks); // onSnapshotで取得したデータに対してフィルタを再適用
+    });
+
+    // 絞り込み条件変更時にも自動で更新（クリック不要に）
+    assigneeFilter.addEventListener('change', () => {
+      if (document.getElementById('manage-tasks').classList.contains('hidden') === false) {
+        renderFilteredTasks(allTasks);
+      }
+    });
+    pmFilter.addEventListener('change', () => {
+      if (document.getElementById('manage-tasks').classList.contains('hidden') === false) {
+        renderFilteredTasks(allTasks);
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
